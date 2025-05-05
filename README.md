@@ -121,10 +121,10 @@ To understand the script better:
 We provide pretrained weights for the following models:
 1. **Generalist CLIP**: A pretrained model for general vision-language tasks.
 2. **Expert CLIPs**: 4x Fine-tuned models for the following medical imaging domains:
-   - BreastMNIST
-   - RetinaMNIST
-   - BloodMNIST
-   - OCTMNIST
+   - Breast Imaging
+   - Fundoscopy
+   - Cell Microscopy
+   - Retinal OCT
 
 If you would like access to these weights, please contact us directly at [Raza Imam](mailto:raza.imam@mbzuai.ac.ae).
 
