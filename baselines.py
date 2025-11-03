@@ -49,3 +49,37 @@ def evaluate_task_arithmetic(clip_pt, sd_pt, sd_ft, dataloader, args):
     merged_sd = {k: 2 * sd_ft[k] - sd_pt[k] for k in sd_pt.keys()}
     model.load_state_dict(merged_sd)
     return evaluate_model(model, dataloader, args)
+
+def evaluate_ties(clip_pt, sd_pt, sd_ft, dataloader, args,
+                  density=0.2,       # top‑k trimming fraction, e.g. 20%
+                  sign_agg="mass",   # how to elect sign; here by sum of magnitudes
+                  agg_mode="mean",   # aggregation mode ("mean" = disjoint mean)
+                  lam=1.0):          # scaling factor λ
+
+    # compute task vector: tau_t = sd_ft - sd_pt
+    task_vec = {k: sd_ft[k] - sd_pt[k] for k in sd_pt.keys()}
+    # Trim: zero out lowest-magnitude entries
+    trimmed = {}
+    for k, v in task_vec.items():
+        flat = v.view(-1)
+        threshold = torch.topk(flat.abs(), int(flat.numel() * density), sorted=False).values.min()
+        mask = v.abs() >= threshold
+        trimmed[k] = v * mask.to(v.dtype)
+
+    # Elect sign: consensus sign per parameter across tasks. Here just single task so same sign.
+    # If merging multiple tasks, you'd sum magnitudes per sign across tasks.
+    sign = {k: torch.sign(trimmed[k]) for k in trimmed}
+
+    # Disjoint merge: keep only values whose sign agrees with consensus
+    merged_delta = {}
+    # In single vector case, sign-agreement is trivial; same as trimmed
+    merged_delta = trimmed
+
+    # Scale and add to base model
+    merged_sd = {}
+    for k in sd_pt.keys():
+        merged_sd[k] = sd_pt[k] + lam * merged_delta[k]
+
+    model = copy.deepcopy(clip_pt)
+    model.load_state_dict(merged_sd)
+    return evaluate_model(model, dataloader, args)

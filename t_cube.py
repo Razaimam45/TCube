@@ -440,7 +440,7 @@ def evaluate_on_test_set(args, set_id, _dataset, severities, clip_pt, sd_pt, cli
         # lambdas_tcube = compute_samplewise_tcube_weights(clip_pt, clip_ft, _dataloaders[0], args)
         # lambdas_conf = compute_samplewise_conf_weights(clip_pt, clip_ft, _dataloaders[0], args.gpu)
         # lambdas_tcube_MI, lambdas_tcube_plot = compute_samplewise_tcube_weights_MI(clip_pt, clip_ft, _dataloaders[0], args, batch_wise=False)
-        lambdas_tcube_MI_bmm = compute_samplewise_tcube_weights_MI(clip_pt, clip_ft, _dataloaders[0], args, batch_wise=True)
+        # lambdas_tcube_MI_bmm = compute_samplewise_tcube_weights_MI(clip_pt, clip_ft, _dataloaders[0], args, batch_wise=True)
         
         # for ent vs mi plot ----------
         # entropies = ent_mi_dict['entropy']
@@ -454,7 +454,7 @@ def evaluate_on_test_set(args, set_id, _dataset, severities, clip_pt, sd_pt, cli
         # plot_xentropy_vs_mi_entire(x_entropy, MIs, save_path=f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/plots/xent_v_mi_entire/{(args.arch).replace("/", "_")}/{set_id}_{_dataset}_{severity}.png')
         # plot_stacked_ce_vs_mi_bins(MIs, ent_mi_dict['CE_pt'], ent_mi_dict['CE_ft'], save_path=f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/plots/ce_v_mi_bins/{(args.arch).replace("/", "_")}/{set_id}_{_dataset}_{severity}.png')
         # plot_ce_vs_mi_by_correctness(ent_mi_dict['CE_pt'], ent_mi_dict['CE_ft'], MIs, correct_pt, correct_ft, save_path=f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/plots/ce_v_mi_by_correctness/{(args.arch).replace("/", "_")}/{set_id}_{_dataset}_{severity}.png')
-        plot_confidence_vs_js(ent_mi_dict['Ppt'], ent_mi_dict['Pft'], save_path=f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/plots/conf_v_jsd/{(args.arch).replace("/", "_")}/{set_id}_{_dataset}_{severity}.png')
+        # plot_confidence_vs_js(ent_mi_dict['Ppt'], ent_mi_dict['Pft'], save_path=f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/plots/conf_v_jsd/{(args.arch).replace("/", "_")}/{set_id}_{_dataset}_{severity}.png')
         # -----------------------------
 
         lambdas_dict = {
@@ -465,6 +465,7 @@ def evaluate_on_test_set(args, set_id, _dataset, severities, clip_pt, sd_pt, cli
             # 'slerp': None,
             # 't_arithmetic': None,
             # 'm3': None,
+            'ties_merge': None,
             # 'tcube': lambdas_tcube,
             # # 'conf': lambdas_conf,
             # 'tcube_MI': lambdas_tcube_MI,
@@ -491,6 +492,8 @@ def evaluate_on_test_set(args, set_id, _dataset, severities, clip_pt, sd_pt, cli
                 acc, auc = evaluate_task_arithmetic(clip_pt, sd_pt, sd_ft, _dataloaders[0], args)
             elif method_type == 'm3':
                 acc, auc = evaluate_m3(clip_pt, sd_pt, sd_ft, _dataloaders[0], args)
+            elif method_type == 'ties_merge':
+                acc, auc = evaluate_ties(clip_pt, sd_pt, sd_ft, _dataloaders[0], args)
             elif method_type == 'tcube':
                 acc, auc = evaluate_tcube(clip_pt, sd_pt, sd_ft, lambdas, _dataloaders, args, batch_wise=args.batch_wise)
             elif method_type == 'conf':
@@ -619,7 +622,7 @@ def main():
                         ]
     default_medmnistc_root = '/home/raza.imam/Documents/Umaima/TPT/MedMNIST-C'
     default_medimeta_root = '/home/raza.imam/Documents/Umaima/datasets/medimeta'
-    default_testset =  'breastmnist/retinamnist/bloodmnist/octmnist' # 'breastmnist/retinamnist/bloodmnist/pneumoniamnist/octmnist'
+    default_testset =  'bloodmnist/breastmnist/retinamnist/octmnist' # 'breastmnist/retinamnist/bloodmnist/pneumoniamnist/octmnist'
     default_datasets = [
         "clean",
         "medimeta",
@@ -632,16 +635,16 @@ def main():
         "pixelate",
     ]
     default_seed = 42
-    default_arch = 'ViT-B/16'
+    default_arch = 'RN50'
     default_ctx_init = 'a_photo_of_a'
-    default_gpu = 1
+    default_gpu = 0
     default_severity_range = [5, 5] # min 1 and max 5 is allowed
     default_batch_wise = True
     default_offset = False
     default_lambda_mean_type = 'mean'
     default_bs = 32
     save_time = datetime.now().strftime("%Y%m%d_%H%M")
-    save_path = f'/home/raza.imam/Documents/Umaima/TPT/results_tcube/{save_time}_{default_arch.replace("/", "_")}/'
+    save_path = f'/home/raza.imam/Documents/T3/logs/{save_time}_{default_arch.replace("/", "_")}/'
     default_log_path = f'{save_path}log.txt'
     default_json_path = f'{save_path}dict.json'
     

@@ -11,7 +11,7 @@ from .simple_tokenizer import SimpleTokenizer as _Tokenizer
 from data.imagnet_prompts import imagenet_classes
 from data.fewshot_datasets import fewshot_datasets
 from data.cls_to_names import *
-from utils.ModelStock import stock_model
+# from utils.ModelStock import stock_model
 
 _tokenizer = _Tokenizer()
 
