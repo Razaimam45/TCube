@@ -3,8 +3,8 @@
 Mohamed bin Zayed University of Artificial Intelligence
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Paper](https://img.shields.io/badge/Paper-PDF-blue)](https://arxiv.org/abs/2510.27265)
-[![Weights](https://img.shields.io/badge/Model-MediMeta--C-yellow)](https://huggingface.co/razaimam45/TCube_Merging)
+[![Paper](https://img.shields.io/badge/Paper-ArXiV-red)](https://arxiv.org/abs/2510.27265)
+[![Weights](https://img.shields.io/badge/Weights-HuggingFace-yellow)](https://huggingface.co/razaimam45/TCube_Merging)
 
 This repository provides the official PyTorch implementation of our T³ Medical Model-Merging paper:    
 
